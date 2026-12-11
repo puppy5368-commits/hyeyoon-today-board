@@ -8,7 +8,7 @@ function rec(l){return state.sessions[l.id]||{week:l.week,session:l.session,ques
 function ensure(l){return state.sessions[l.id]||=rec(l);}
 function nxt(){return lessons.find(l=>!rec(l).completedAt)||lessons[lessons.length-1];}
 current=nxt().id;
-function save(){if(warning)return;try{localStorage.setItem(KEY,JSON.stringify(state));cloud?.commit();}catch{warning='기록을 저장하지 못했어요. 브라우저 저장 공간을 확인해 주세요.';}}
+function save(){if(warning)return;try{if(active){const l=lessons.find(x=>x.id===current),s=l?ensure(l).questions[question]:null;if(s)s.updatedAt=new Date().toISOString();}localStorage.setItem(KEY,JSON.stringify(state));cloud?.commit();}catch{warning='기록을 저장하지 못했어요. 브라우저 저장 공간을 확인해 주세요.';}}
 function item(l,i){return ensure(l).questions[i]||={first:null,final:null,firstConfidence:null,confidence:null,attempts:[],evidence:[],firstEvidence:null,firstEvidenceStatus:null,evidenceStatus:null,retried:false,hintUsed:false,helpUsed:false,revealed:false,resolved:false,result:null,completedAt:null};}
 function evidenceStatus(q,e){const chosen=new Set(e||[]),refs=new Set(q.refs);if(q.refs.every(x=>chosen.has(x))&&chosen.size===refs.size)return'exact';if(q.refs.some(x=>chosen.has(x)))return'partial';return'related';}
 function evidenceText(v){return v==='exact'?'◎ 핵심 근거 정확':v==='partial'?'△ 핵심 근거 일부':'○ 관련은 있지만 핵심 아님';}
