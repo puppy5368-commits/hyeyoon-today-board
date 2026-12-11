@@ -7,7 +7,7 @@ const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const keyOf=id=>{const m=/^([1-8])([AB])$/.exec(id);return m?'week:'+m[1]+':'+m[2]:null;};
 const idOf=key=>{const m=/^week:([1-8]):([AB])$/.exec(key);return m?m[1]+m[2]:null;};
 function score(q){return q?(q.resolved?1000:0)+((q.attempts||[]).length*100)+(q.hintUsed?40:0)+((q.evidence||[]).length*4)+(q.final!==null&&q.final!==undefined?2:0):-1;}
-function mergeQ(a,b){if(!a)return clone(b);if(!b)return clone(a);const sa=score(a),sb=score(b);if(sa!==sb)return clone(sa>sb?a:b);const ta=Date.parse(a.completedAt||a.attempts?.at(-1)?.at||0)||0,tb=Date.parse(b.completedAt||b.attempts?.at(-1)?.at||0)||0;return clone(tb>ta?b:a);}
+function mergeQ(a,b){if(!a)return clone(b);if(!b)return clone(a);const ua=Date.parse(a.updatedAt||0)||0,ub=Date.parse(b.updatedAt||0)||0;if(!a.resolved&&!b.resolved&&ua!==ub)return clone(ua>ub?a:b);const sa=score(a),sb=score(b);if(sa!==sb)return clone(sa>sb?a:b);const ta=Date.parse(a.completedAt||a.attempts?.at(-1)?.at||a.updatedAt||0)||0,tb=Date.parse(b.completedAt||b.attempts?.at(-1)?.at||b.updatedAt||0)||0;return clone(tb>ta?b:a);}
 function mergeSession(a,b){if(!a)return clone(b);if(!b)return clone(a);const out={...clone(a),...clone(b),questions:{}};for(const k of new Set([...Object.keys(a.questions||{}),...Object.keys(b.questions||{})]))out.questions[k]=mergeQ(a.questions?.[k],b.questions?.[k]);const dates=[a.completedAt,b.completedAt].filter(Boolean).sort();out.completedAt=dates.at(-1)||null;return out;}
 function create({getState,onMerged=()=>{},onStatus=()=>{},online=()=>navigator.onLine}){
  let client=null,owner=null,busy=Promise.resolve();
