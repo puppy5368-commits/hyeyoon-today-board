@@ -1,5 +1,5 @@
 // Independent daily plans; legacy task records are read only through the adapter.
-window.initDailyPlans = function ({key, ids, firstStart, refresh}) {
+window.initDailyPlans = function ({key, ids, firstStart, firstDone = firstStart, refresh}) {
   const STORAGE_KEY = 'heeyoon-today-board:daily-plans:v1';
   const rules = {deadline: '20:00'};
   const validTime = value => typeof value === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
@@ -12,7 +12,7 @@ window.initDailyPlans = function ({key, ids, firstStart, refresh}) {
     return data;
   }
   function guidance(plan, date) {
-    if (firstStart(date)) return '🌷 첫 미션을 시작했어요. 차근차근 하나씩 해봐요.';
+    if (firstDone(date)) return '🌷 첫 미션을 완료했어요. 차근차근 하나씩 해봐요.';
     return Date.now() >= new Date(date+'T'+plan.firstStartTime+':00').getTime()
       ? '⏰ 내가 정한 시간이 지났어요. 이제 첫 미션을 시작해볼까요?'
       : plan.firstStartTime+'까지는 자유시간이에요 🧸';
@@ -55,9 +55,9 @@ window.initDailyPlans = function ({key, ids, firstStart, refresh}) {
     const box=document.getElementById('planRecords');let plans;
     try {plans=load().days;} catch {box.textContent='계획 기록을 불러오지 못했어요.';return;}
     box.innerHTML=Object.keys(plans).filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&validTime(plans[d]?.firstStartTime)).sort().reverse().map(date=>{
-      const p=plans[date],actual=firstStart(date),delta=actual?Math.round((Date.parse(actual)-new Date(date+'T'+p.firstStartTime+':00').getTime())/60000):null;
-      const time=actual?new Date(actual).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false}):'아직 시작 기록 없음';
-      return `<details class="plan-record"><summary>${date}</summary>계획한 첫 시작: ${p.firstStartTime}<br>실제 첫 시작: ${time}<br>차이: ${delta===null?'—':(delta>0?'+':'')+delta+'분'}<br>마감: ${validTime(p.deadline)?p.deadline:rules.deadline}</details>`;
+      const p=plans[date],actual=firstDone(date),delta=actual?Math.round((Date.parse(actual)-new Date(date+'T'+p.firstStartTime+':00').getTime())/60000):null;
+      const time=actual?new Date(actual).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',hour12:false}):'아직 완료 기록 없음';
+      return `<details class="plan-record"><summary>${date}</summary>계획한 첫 시작: ${p.firstStartTime}<br>첫 미션 완료: ${time}<br>차이: ${delta===null?'—':(delta>0?'+':'')+delta+'분'}<br>마감: ${validTime(p.deadline)?p.deadline:rules.deadline}</details>`;
     }).join('')||'<p>아직 저장한 오늘 계획이 없어요.</p>';
   }
   setInterval(()=>{
