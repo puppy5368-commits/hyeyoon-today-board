@@ -28,17 +28,17 @@ const seed={version:1,settings:{bookGoal:2,taskDays:{didimdolMath:[1,3,5]}},days
  try{
   const {ctx,page:a}=await open(375,seed);await waitSync(a);
   assert.equal(await today(a).locator('[data-assignment]').count(),1);assert((await today(a).innerText()).includes('6~9쪽'));
-  assert.equal(await today(a).locator('[data-math-step=solve]').getAttribute('aria-pressed'),'false','old today completion is not inherited');
+  assert.equal(await today(a).locator('[data-done]').isDisabled(),false,'old today completion is not inherited');
   assert.equal(catalog.record(await state(a),catalog.items.find(x=>x.id===old)).date,null);
   const r=await schedule(a,second);await r.locator('input').fill('2026-10-28');await r.locator('input').dispatchEvent('change');await waitSync(a);
   await a.locator('[data-view=today]').click();assert.equal(await today(a).locator('[data-assignment]').count(),2);
   const part=id=>today(a).locator('[data-assignment="'+id+'"]');
-  await part(first).locator('[data-math-step=solve]').click();await part(first).locator('[data-math-step=review]').click();await waitSync(a);
+  await part(first).locator('[data-done]').click();await waitSync(a);
   assert(!(await today(a).getAttribute('class')).includes('done'),'one of two does not complete mission');
-  await part(second).locator('[data-math-step=solve]').click();await part(second).locator('[data-math-step=review]').click();await waitSync(a);
+  await part(second).locator('[data-done]').click();await waitSync(a);
   assert((await today(a).getAttribute('class')).includes('done'));
   const before=await state(a);assert.deepEqual(before.days,seed.days,'legacy and other tasks byte-equivalent');
-  const {page:b}=await open(1280);await waitSync(b);assert.equal(await today(b).locator('[data-math-step][aria-pressed=true]').count(),4,'second device pulls all progress');
+  const {page:b}=await open(1280);await waitSync(b);assert.equal(await today(b).locator('[data-done]:disabled').count(),2,'second device pulls all progress');
   let row=await schedule(a,first);await row.locator('input').fill('2027-01-02');await row.locator('input').dispatchEvent('change');await waitSync(a);
   let moved=await state(a);assert.equal(moved.mathAssignments[first].date,'2027-01-02');assert.equal(moved.mathAssignments[second].date,'2026-10-28');assert.equal(moved.mathAssignments[first].doneAt,before.mathAssignments[first].doneAt);
   await b.locator('#syncButton').click();await b.waitForFunction(({MAIN,first})=>JSON.parse(localStorage.getItem(MAIN)).mathAssignments[first].date==='2027-01-02',{MAIN,first});
@@ -50,6 +50,6 @@ const seed={version:1,settings:{bookGoal:2,taskDays:{didimdolMath:[1,3,5]}},days
   for(const page of [a,b]){await page.locator('[data-view=week]').click();await page.locator('#mathSchedule details').evaluateAll(es=>es.forEach(e=>e.open=true));assert.equal(await page.locator('[data-schedule-id]').count(),60);assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));}
   await a.screenshot({path:require('path').join(require('os').tmpdir(),'math-v2-mobile.png'),fullPage:true});await b.screenshot({path:require('path').join(require('os').tmpdir(),'math-v2-desktop.png'),fullPage:true});
   assert.deepEqual((await state(a)).days,seed.days);assert.deepEqual(errors,[]);
-  console.log('PASS math V2: 60 assignments, mixed weeks, exact years, independent dates, two-step multiple tasks, legacy preservation, reload, offline recovery, two-device sync, 375/1280px.');
+  console.log('PASS math V2: 60 assignments, mixed weeks, exact years, independent dates, one-click multiple tasks, legacy preservation, reload, offline recovery, two-device sync, 375/1280px.');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
