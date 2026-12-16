@@ -42,8 +42,8 @@ const {network,session}=require('./test-cloud.cjs');
  let plans=await page.evaluate(()=>JSON.parse(localStorage.getItem('heeyoon-today-board:daily-plans:v1')));
  assert.equal(plans.days['2026-09-11'].firstStartTime,'16:35');assert.deepEqual(plans.days['2026-09-11'].taskOrder,initialTaskOrder);
  await page.clock.setSystemTime(new Date('2026-09-11T16:47:00+09:00'));await page.reload();await page.locator('#boardApp').waitFor({state:'visible'});assert((await page.locator('#planGuidance').innerText()).includes('시간이 지났어요'));
- await page.locator('[data-start]').first().click();await page.locator('[data-done]').first().click();
- assert((await page.locator('#planGuidance').innerText()).includes('시작했어요'));
+ assert.equal(await page.locator('[data-start]').count(),0);await page.locator('[data-done]').first().click();
+ assert((await page.locator('#planGuidance').innerText()).includes('완료했어요'));
  await page.locator('[data-view="settings"]').click();await page.locator('.plan-record summary').click();assert((await page.locator('#planRecords').innerText()).includes('+12분'));assert(!(await page.locator('#planRecords').innerText()).includes('계획한 순서'));
  assert.equal(await page.locator('#settingsTasks .setting-task').count(),10);
  await page.locator('[data-view="today"]').click();assert.equal(await page.locator('.calendar-day').count(),0);await page.locator('[data-view="week"]').click();assert.equal(await page.locator('#weekGrid [data-date]').count(),7);assert.equal(await page.locator('#view-week a[href="./literacy/"]').count(),1);await page.locator('[data-view="today"]').click();
@@ -59,7 +59,13 @@ const {network,session}=require('./test-cloud.cjs');
  await page.screenshot({path:require('node:path').join(require('node:os').tmpdir(),'daily-plan-desktop.png'),fullPage:true});await page.setViewportSize({width:375,height:812});await page.screenshot({path:require('node:path').join(require('node:os').tmpdir(),'daily-plan-mobile.png'),fullPage:true});
  await page.evaluate(()=>{const d=JSON.parse(localStorage.getItem('heeyoon-today-board:v1'));d.settings.taskDays=Object.fromEntries(['gumonKorean','gumonHanja','qt','awana','reading','history','english','englishVideo','literacy'].map(id=>[id,[]]));localStorage.setItem('heeyoon-today-board:v1',JSON.stringify(d));});
  await page.reload();await page.locator('#boardApp').waitFor({state:'visible'});assert.equal(await page.locator('#dailyPlan').innerText(),'');
+ for(const [date,count] of [['2026-12-13',7],['2026-12-14',0],['2027-03-14',0]]){
+  await page.clock.setSystemTime(new Date(date+'T12:00:00+09:00'));
+  await page.reload();
+  await page.locator('#settingsTasks .setting-task').first().waitFor({state:'attached'});
+  assert.equal(await page.locator('#settingsTasks [data-id="awana"]').count(),count);
+ }
  assert.deepEqual(errors,[]);
- await context.close();await browser.close();console.log('PASS: isolated browser storage; quick/custom time, save/reload/edit, guidance, +12 min actual start, two dates, legacy preservation, completion, settings, weekly view, links, 375px/1280px no overflow.');
+ await context.close();await browser.close();console.log('PASS: isolated browser storage; quick/custom time, save/reload/edit, guidance, +12 min first completion, two dates, legacy preservation, completion, settings, weekly view, links, 375px/1280px no overflow.');
 })().catch(e=>{console.error(e);process.exit(1)});
 
