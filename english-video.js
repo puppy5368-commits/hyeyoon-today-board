@@ -25,7 +25,7 @@ window.initEnglishVideo = function () {
   };
   dialog.querySelector('[data-complete]').onclick = () => { if (complete()) dialog.close(); };
   dialog.addEventListener('close', () => {
-    document.querySelector('[data-task="englishVideo"] [data-start]:not(:disabled), [data-view="today"]')?.focus();
+    document.querySelector('[data-task="englishVideo"] [data-video]:not(:disabled), [data-view="today"]')?.focus();
   });
   return { open(onComplete) {
     complete = onComplete;
