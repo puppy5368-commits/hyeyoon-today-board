@@ -3,7 +3,7 @@
   'use strict';
   const MAIN = 'heeyoon-today-board:v1', PLANS = 'heeyoon-today-board:daily-plans:v1';
   const PREFIX = 'heeyoon-today-board:sync:v1:';
-  const TASKS = ['gumonKorean','gumonHanja','qt','awana','reading','history','english','englishVideo','didimdolMath','literacy'];
+  const TASKS = ['gumonKorean','gumonHanja','qt','awana','reading','history','english','englishVideo','didimdolMath','literacy','hancomTyping'];
   const fields = {planTime:'plan_time',startAt:'start_at',doneAt:'done_at',bookType:'book_type',bookTitle:'book_title'};
   const mathFields = {date:'assigned_date',startAt:'start_at',doneAt:'done_at'};
   const clone = x => JSON.parse(JSON.stringify(x));
